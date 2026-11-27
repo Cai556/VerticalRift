@@ -504,6 +504,29 @@ cd web && PORT=8766 node server.js
 build\rift.exe --shot out.png 40     # 模拟 40 秒后输出一张 480x854 的 PNG
 ```
 
+### 单文件 C / C++ 版（课程提交）
+
+仓库根目录的 `VerticalRift.c`（纯 C11 控制台版）与 `VerticalRift.cpp`（单文件 C++17，Windows 下带 Win32/GDI 图形界面）都可以直接编译运行，零第三方依赖。
+
+Windows / MSVC 命令行：
+
+```bat
+cl /std:c11 /O2 /W4 VerticalRift.c /Fe:VerticalRift_C.exe
+cl /std:c++17 /O2 /EHsc /W4 VerticalRift.cpp /Fe:VerticalRift.exe
+VerticalRift.exe
+VerticalRift.exe --shot a.bmp --sec 30
+```
+
+也可以直接双击 `run.bat` / `rebuild.bat` 一键重建并启动。
+
+Linux / macOS / MinGW（非 Windows 自动退化为控制台版，`-DVR_CONSOLE_ONLY` 可强制字符界面）：
+
+```bash
+gcc -std=c11 -O2 VerticalRift.c -o VerticalRift_C
+g++ -std=c++17 -O2 VerticalRift.cpp -o VerticalRift -lgdi32 -luser32 -mwindows
+./VerticalRift
+```
+
 ---
 
 ## 七、数值一览（改数值只改 `Config.h`）
