@@ -1,0 +1,33 @@
+# ---- 构建产物 ----
+build/
+Release/
+Debug/
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.zip
+
+# ---- 本地运行缓存（截图工具用的浏览器 profile，很大，别传）----
+.cache/
+shots/
+提交/
+
+# ---- 自动生成的临时截图 ----
+docs/_tmp/
+
+# ---- 依赖 ----
+node_modules/
+
+# ---- WorkBuddy 内部标记 ----
+.workbuddy/
+**/.workbuddy/
+*.genie
+
+# ---- 系统 ----
+Thumbs.db
+Desktop.ini
+.DS_Store

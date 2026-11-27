@@ -1,0 +1,9 @@
+{
+  "name": "vertical-rift",
+  "version": "1.0.0",
+  "private": true,
+  "description": "竖屏峡谷：静态站 + 同源联机中转",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

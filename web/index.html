@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070B12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>竖屏峡谷 · Vertical Rift</title>
+<link rel="stylesheet" href="rift.css?v=20261116d">
+</head>
+<body>
+<div id="app">
+
+  <!-- ==================== 选人 ==================== -->
+  <section id="scr-select" class="screen active">
+    <div class="bg-grid"></div>
+    <button class="record-btn" id="btn-record" aria-label="战绩">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20h16"/><path d="M7.5 20v-7"/><path d="M12 20V4"/><path d="M16.5 20v-10"/>
+      </svg>
+      <span>战绩</span>
+    </button>
+    <div class="select-wrap" id="select-wrap">
+      <header class="brand">
+        <h1>竖屏峡谷</h1>
+        <p class="sub">VERTICAL RIFT · 单手竖屏 MOBA</p>
+      </header>
+
+      <!-- ---------- 第 1 步：对战模式（上：人机 / 下：联机） ---------- -->
+      <div class="step on" id="step-mode">
+
+        <!-- 上区：人机对战 -->
+        <div class="zone">
+          <p class="zone-head">
+            <span>人机对战</span>
+            <em>单人 · 对战 AI</em>
+          </p>
+          <div class="modes" id="modes"></div>
+          <p class="mode-note" id="mode-note"></p>
+          <button id="btn-to-hero" class="primary next-btn">
+            <span>下一步 · 选英雄</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- 下区：联机组队 -->
+        <div class="zone">
+          <p class="zone-head">
+            <span>联机组队</span>
+            <em>和朋友 1v1 · 各用各的流量</em>
+          </p>
+          <div class="online-actions">
+            <button class="online-btn host" id="btn-online-host">
+              <i class="oi">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </i>
+              <b>创建房间</b>
+              <span>生成 6 位房间码</span>
+            </button>
+            <button class="online-btn join" id="btn-online-join">
+              <i class="oi">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 17l5-5-5-5"/><path d="M15 12H4"/>
+                  <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/>
+                </svg>
+              </i>
+              <b>加入房间</b>
+              <span>输入房间码</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 第 2 步：英雄 ---------- -->
+      <div class="step" id="step-hero">
+        <div class="hero-bar">
+          <button class="back-btn" id="btn-back-mode" aria-label="返回选择模式">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div class="hb-txt">
+            <span>第 2 步 · 选择英雄</span>
+            <b id="hero-mode-chip">1 v 1 · 单挑</b>
+          </div>
+        </div>
+
+        <div class="class-filter" id="class-filter"></div>
+        <div class="roster" id="roster"></div>
+
+        <div class="hero-detail" id="hero-detail"></div>
+
+        <!-- 召唤师技能：点开选，一局带一个 -->
+        <button class="summon-row" id="btn-summon-pick">
+          <i class="sicon" id="summon-row-ico"></i>
+          <div class="stxt">
+            <span>召唤师技能</span>
+            <b id="summon-row-name">治疗</b>
+          </div>
+          <em>更换 ›</em>
+        </button>
+
+        <div class="play-actions">
+          <button id="btn-start" class="primary">
+            <span>进入战场</span>
+          </button>
+        </div>
+
+        <p class="hint">左摇杆移动 · 右侧技能 · 右下大红键普攻</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 对局 ==================== -->
+  <section id="scr-game" class="screen">
+    <canvas id="cv"></canvas>
+    <div class="vignette"></div>
+    <div class="lowhp" id="lowhp"></div>
+
+    <div class="hud">
+      <!-- ============ 顶部：水晶血条 + 计时 ============ -->
+      <div class="topstrip">
+        <div class="crystal blue">
+          <i class="gem"></i>
+          <div class="bar"><i id="bar-blue-base"></i></div>
+        </div>
+        <div class="clock">
+          <b id="hud-time">00:00</b>
+          <span id="hud-wave">第 1 波</span>
+        </div>
+        <div class="crystal red">
+          <div class="bar"><i id="bar-red-base"></i></div>
+          <i class="gem"></i>
+        </div>
+      </div>
+
+      <!-- ============ 双方英雄 + 比分（王者荣耀式对阵条）============ -->
+      <div class="versus">
+        <div class="fighter mine">
+          <div class="avatar" id="p-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round"></svg>
+            <i class="lvb" id="p-lv">1</i>
+          </div>
+          <div class="info">
+            <div class="line"><b id="p-name">剑影</b><em id="p-role">战士</em></div>
+            <div class="hp"><i id="p-hp"></i><u id="p-shield"></u></div>
+          </div>
+        </div>
+
+        <div class="score">
+          <div class="nums"><em class="b" id="score-blue">0</em><i>:</i><em class="r" id="score-red">0</em></div>
+          <span class="tag">击杀</span>
+        </div>
+
+        <div class="fighter foe">
+          <div class="info">
+            <div class="line"><em id="e-role2">射手</em><b id="e-name">敌方</b></div>
+            <div class="hp red"><i id="enemy-hp"></i></div>
+            <div class="dead" id="enemy-dead">复活 5</div>
+          </div>
+          <div class="avatar red" id="e-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round"></svg>
+            <i class="lvb" id="enemy-lv">1</i>
+          </div>
+        </div>
+      </div>
+
+      <!-- 己方队友（竖排在自己下面）/ 敌方英雄（右侧） -->
+      <div class="teamline" id="teamline"></div>
+      <div class="teamline foe" id="foeline"></div>
+
+      <!-- 对战数据（经济面板）入口 -->
+      <button class="econ-btn" id="btn-econ" aria-label="对战数据">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19V9M9.3 19V5M14.7 19v-7M20 19v-4"/>
+        </svg>
+        <span>数据</span>
+      </button>
+
+      <!-- 装备商店入口：紧贴数据键下方 -->
+      <button class="shop-btn" id="btn-shop" aria-label="装备">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 8h12l-1.2 12H7.2z"/><path d="M9 8V6.2A3 3 0 0 1 12 3.2a3 3 0 0 1 3 3V8"/>
+        </svg>
+        <span>装备</span>
+        <b id="p-item-n">0</b>
+      </button>
+
+      <!-- 主界面推荐出装：装备按钮下方常驻，装备名 + 属性一句话 + 价格，点一下直接买 -->
+      <div class="rec-quick" id="rec-quick"></div>
+
+      <!-- 冒险模式：波次进度 -->
+      <div class="advbar" id="advbar">
+        <div class="advhead"><b id="adv-wave">第 1 / 5 波</b><span id="adv-tip">清完所有怪</span></div>
+        <div class="advboss" id="adv-boss"><i id="adv-boss-bar"></i><em>首领</em></div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+      <div class="countdown" id="countdown"><span id="countdown-num">3</span></div>
+      <div class="banner" id="banner"></div>
+
+      <!-- 顶部击杀 / 野怪 / 关卡播报 -->
+      <div class="feed" id="feed"></div>
+
+      <!-- 摇杆 -->
+      <div class="stick" id="stick">
+        <div class="stick-dir" id="stickdir"></div>
+        <div class="knob" id="knob"></div>
+      </div>
+
+      <!-- 取消施法：按住技能后出现在技能盘右上角，手指拖进去松手即取消 -->
+      <div class="cast-cancel" id="cast-cancel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+             stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>
+        <span>取消</span>
+      </div>
+
+      <!-- ============ 右下：普攻 + 技能 + 召唤师技能 ============ -->
+      <div class="skills">
+        <!-- 恢复：残血时的保命键（固定技能，和召唤师技能分开） -->
+        <button class="sum heal" id="btn-heal" aria-label="恢复">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20s-7-4.6-7-9.4A4.1 4.1 0 0 1 12 7.6 4.1 4.1 0 0 1 19 10.6C19 15.4 12 20 12 20z"/>
+            <path d="M12 10.4v4.4M9.8 12.6h4.4"/>
+          </svg>
+          <span class="mask"></span><b class="num"></b><span class="cap">恢复</span>
+        </button>
+
+        <!-- 召唤师技能：内容随开局前选择变化 -->
+        <button class="sum summon" id="btn-summon" aria-label="召唤师技能">
+          <svg id="summon-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l2.6 4.6v6.6H9.4V7.2z"/><path d="M6.8 14.4h10.4"/><path d="M12 14.4V21"/>
+          </svg>
+          <span class="mask"></span><b class="num"></b><span class="cap" id="summon-cap">闪现</span>
+        </button>
+
+        <button class="sum recall" id="btn-recall" aria-label="回城">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.2a8.8 8.8 0 1 0 8.8 8.8"/>
+            <path d="M12 8.2v4.4l3 1.7"/>
+            <path d="M17.6 3.6l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/>
+          </svg>
+          <span class="mask"></span><b class="num"></b><span class="cap">回城</span>
+          <span class="ring"></span>
+        </button>
+
+        <!-- 目标优先级：推塔 / 清兵 / 自动 -->
+        <button class="target" id="btn-target" aria-label="目标优先级">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7.2"/>
+            <circle cx="12" cy="12" r="2.2"/>
+            <path d="M12 2.4v3.2M12 18.4v3.2M2.4 12h3.2M18.4 12h3.2"/>
+          </svg>
+          <span class="cap" id="target-cap">自动</span>
+        </button>
+
+        <!-- 普攻键 -->
+        <button class="attack" id="btn-attack" aria-label="攻击">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4.5l3.6 3.4v10.2H12.4V7.9z"/>
+            <path d="M9.2 18.1h13.6"/>
+            <path d="M16 18.1v8"/>
+            <path d="M13 14.2h6"/>
+          </svg>
+        </button>
+
+        <!-- 三个技能 -->
+        <button class="skill mini" data-i="0" id="sk0">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round"></svg>
+          <span class="cd"></span><span class="num"></span><em class="rk"></em><b class="nm">技能</b>
+        
+          <i class="up" data-up="0">+</i></button>
+        <button class="skill mini" data-i="1" id="sk1">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round"></svg>
+          <span class="cd"></span><span class="num"></span><em class="rk"></em><b class="nm">技能</b>
+        
+          <i class="up" data-up="1">+</i></button>
+        <button class="skill ult" data-i="2" id="sk2">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round"></svg>
+          <span class="cd"></span><span class="num"></span><em class="rk"></em><b class="nm">奥义</b>
+        
+          <i class="up" data-up="2">+</i></button>
+      </div>
+
+      <!-- 红蓝 buff 剩余时间 -->
+      <div class="buffs" id="buffs"></div>
+
+      <!-- 复活倒计时 -->
+      <div class="respawn" id="respawn">
+        <span id="respawn-num">6</span>
+        <em>秒后复活</em>
+      </div>
+
+      <!-- ============ 底部：等级 + 血条 + 装备 + 金币 ============ -->
+      <div class="playerbar">
+        <div class="lv" id="p-lv2">1</div>
+        <div class="bars">
+          <div class="hp"><i id="p-hp2"></i><u id="p-shield2"></u></div>
+          <div class="mp"><i id="p-mp2"></i></div>
+          <div class="sub">
+            <div class="xp"><i id="p-xp2"></i></div>
+            <div class="items" id="p-items"></div>
+          </div>
+        </div>
+        <div class="goldbox"><i class="coin"></i><b id="p-gold">0</b></div>
+        <button id="btn-quit" class="quit">退</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 联机面板 ==================== -->
+  <div class="overlay" id="online">
+    <div class="online-card">
+      <header class="record-top">
+        <h3>联机对战</h3>
+        <button class="rec-x" id="btn-online-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <p class="online-desc">双方各用各的手机流量也能联机。<br>
+        <b>不需要同一 WiFi</b>：消息经本站中转，只要两台设备都能打开这个页面就能连。</p>
+
+      <div class="relay-opt"><b>用法</b> · 一方点「创建房间」拿到 6 位房间码 → 另一方填码点「加入房间」→ 自动开局，不用复制长串代码、不用改路由器设置。</div>
+
+      <div class="online-tabs">
+        <button class="on-tab on" data-t="host" id="tab-host">开房</button>
+        <button class="on-tab" data-t="join" id="tab-join">加入</button>
+      </div>
+
+      <div class="online-pane" id="pane-host">
+        <div class="role-row">
+          <label>房间模式</label>
+          <div class="mode-seg" id="on-mode-seg">
+            <button type="button" data-m="0" class="on">1 v 1</button>
+            <button type="button" data-m="1">3 v 3</button>
+            <button type="button" data-m="2">5 v 5</button>
+          </div>
+        </div>
+        <div class="role-row">
+          <label>你的英雄</label>
+          <select id="on-host-role"></select>
+        </div>
+        <button class="primary" id="btn-host-create">创建房间</button>
+
+        <div class="room-state" id="host-state">
+          <div class="rcode-label">房间码（发给朋友）</div>
+          <div class="rcode big" id="host-code">——</div>
+          <button class="ghost small" id="btn-host-copy">复制房间码</button>
+          <div class="conn-status" id="host-status">点「创建房间」开始</div>
+          <button class="ghost small" id="btn-host-leave">退出房间</button>
+        </div>
+      </div>
+
+      <div class="online-pane" id="pane-join" style="display:none">
+        <div class="role-row">
+          <label>你的英雄</label>
+          <select id="on-join-role"></select>
+        </div>
+        <p class="online-mode-tip">对战模式由房主选择：1v1 / 3v3 / 5v5</p>
+        <div class="role-row">
+          <label>房间码</label>
+          <input type="text" id="join-code" placeholder="输入 6 位房间码" maxlength="8"
+                 autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </div>
+        <button class="primary" id="btn-join">加入房间</button>
+        <div class="conn-status" id="join-status"></div>
+        <button class="ghost small" id="btn-join-leave">退出房间</button>
+      </div>
+
+      <div class="conn-status warn" id="online-tip">支持 1v1 / 3v3 / 5v5：开房方运行权威模拟、加入方回放画面。房间码 30 分钟无活动自动失效；一方退出，另一方会收到提示。</div>
+    </div>
+  </div>
+
+  <!-- ==================== 技能详情 ==================== -->
+  <div class="overlay" id="skillinfo">
+    <div class="skill-card">
+      <header class="record-top">
+        <h3>技能详情</h3>
+        <button class="rec-x" id="btn-skill-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <div class="sk-head">
+        <i class="sk-ico" id="sk-ico"></i>
+        <div class="sk-namebox">
+          <b id="sk-name">技能</b>
+          <span id="sk-slot">技1</span>
+        </div>
+      </div>
+
+      <p class="sk-desc" id="sk-desc"></p>
+
+      <div class="sk-grid">
+        <div class="sk-cell"><span>冷却</span><b id="sk-cd">—</b></div>
+        <div class="sk-cell"><span>法力消耗</span><b id="sk-mana">—</b></div>
+        <div class="sk-cell" id="sk-range-cell"><span>射程 / 范围</span><b id="sk-range">—</b></div>
+        <div class="sk-cell" id="sk-dmg-cell"><span>伤害 / 护盾</span><b id="sk-dmg">—</b></div>
+        <div class="sk-cell"><span>解锁等级</span><b id="sk-unlock">1 级</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 本局英雄属性 ==================== -->
+  <div class="overlay" id="allstats">
+    <div class="allstats-card">
+      <header class="record-top">
+        <h3>本局英雄属性</h3>
+        <button class="rec-x" id="btn-allstats-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="allstats-legend">
+        只列本局上场的英雄（自己 / 队友 / 敌方）。数值是<b>实时值</b>：
+        等级成长、装备加成、红蓝 buff 与暴君增益都已经算进生命、物防、法防和物攻 / 法强里。<br>
+        窄屏放不下 13 列时，<b>左右滑动表格</b>可看攻速 / 射程 / 移速 / 法力。
+      </div>
+      <div class="allstats-scroll">
+        <table class="allstats-table" id="allstats-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 战绩面板 ==================== -->
+  <div class="overlay" id="record">
+    <div class="record-card">
+      <header class="record-top">
+        <h3>战绩</h3>
+        <button class="rec-x" id="btn-record-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <div class="record-sum" id="record-sum"></div>
+
+      <div class="record-head">
+        <span>最近对局</span>
+        <em id="record-count">0 场</em>
+      </div>
+      <div class="record-list" id="record-list"></div>
+
+      <button class="ghost" id="btn-record-clear">清空记录</button>
+    </div>
+  </div>
+
+  <!-- ==================== 召唤师技能选择 ==================== -->
+  <div class="overlay" id="summon">
+    <div class="summon-card">
+      <header class="record-top">
+        <h3>召唤师技能</h3>
+        <button class="rec-x" id="btn-summon-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <p class="summon-tip">一局只能带一个，冷却独立于英雄技能。</p>
+      <div class="summon-grid" id="summon-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 对战数据（经济面板） ==================== -->
+  <div class="overlay" id="econ">
+    <div class="econ-card">
+      <header class="record-top">
+        <h3>对战数据</h3>
+        <button class="rec-x" id="btn-econ-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="econ-sum" id="econ-sum"></div>
+      <div class="econ-table" id="econ-table"></div>
+      <button class="econ-all" id="btn-all-stats">查看全部英雄属性</button>
+    </div>
+  </div>
+
+  <!-- ==================== 装备商店 ==================== -->
+  <div class="overlay" id="shop">
+    <div class="shop-card">
+      <header class="record-top">
+        <h3>装备</h3>
+        <button class="rec-x" id="btn-shop-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="shop-top">
+        <span>金币</span><b id="shop-gold">0</b>
+        <em id="shop-slots">0 / 6</em>
+      </div>
+      <div class="shop-stats" id="shop-stats"></div>
+      <!-- 当前已出的装：点一下折价卖出（只退部分金币） -->
+      <div class="shop-owned" id="shop-owned"></div>
+      <div class="shop-grid" id="shop-grid"></div>
+      <!-- 系统推荐：按本局英雄职业给一条出装路线，点一下直接买。
+           放在商品格下面（装备栏底下），滚动的只有上面的商品区。 -->
+      <div class="shop-rec" id="shop-rec"></div>
+      <p class="shop-tip">先买 250 金的小件，凑齐材料后点「合成 +差价」升级，材料会被回收并腾出格子 · 物理加普攻/物理技能，法术加法术技能 · 最多 6 件</p>
+    </div>
+  </div>
+
+  <!-- ==================== 结算 ==================== -->
+  <div class="overlay" id="result">
+    <div class="result-card">
+      <h2 id="res-title">胜利</h2>
+      <p id="res-sub" class="res-sub">敌方水晶已被摧毁</p>
+      <div class="stats" id="res-stats"></div>
+      <button id="btn-again" class="primary">再来一局</button>
+      <button id="btn-menu" class="ghost">换个英雄</button>
+    </div>
+  </div>
+
+  <!-- ==================== 开屏动画 ==================== -->
+  <div class="splash" id="splash">
+    <div class="splash-sky"></div>
+    <div class="splash-rays"></div>
+
+    <div class="splash-core">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="crystal">
+        <i class="c1"></i><i class="c2"></i><i class="c3"></i>
+      </div>
+      <div class="halo"></div>
+    </div>
+
+    <div class="splash-txt">
+      <h1><span>竖</span><span>屏</span><span>峡</span><span>谷</span></h1>
+      <i class="rule"></i>
+      <p>VERTICAL RIFT</p>
+      <em class="sweep"></em>
+    </div>
+
+    <div class="splash-foot">
+      <div class="sbar"><i id="splash-bar"></i></div>
+      <span id="splash-tip">正在载入战场</span>
+    </div>
+
+    <div class="splash-flash"></div>
+  </div>
+
+  <div id="rotate"><span>请将手机竖屏握持</span></div>
+</div>
+
+<script src="game.js"></script>
+<script src="rift.js?v=20261116d"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+VerticalRift 怎么运行（Windows）
+=================================
+
+【最快的方式：双击】
+1. 打开文件夹  <项目路径>
+2. 双击  run.bat        ← 已经有 VerticalRift.exe 就直接开游戏；没有就自动编译再开
+   或者直接双击  VerticalRift.exe
+
+   进游戏后：点一张英雄卡开局 → WASD 走 → 1/2/3 放技能（有技能点时为加点）
+             → B 在泉水开商店（点卡片或按 1-6 买） → R 回城 → ESC 退出
+
+
+【想自己重新编译：双击 rebuild.bat】
+  它会自动找到 Visual Studio 的编译器和 Windows SDK，执行：
+      cl /std:c++17 /utf-8 /EHsc /O2 /W4 VerticalRift.cpp /Fe:VerticalRift.exe
+  编译成功会打印 [OK] VerticalRift.exe。
+
+
+【用 VS 开发者命令提示符（手工）】
+  开始菜单搜 "Developer Command Prompt for VS"，然后：
+      cd /d "<项目路径>"
+      cl /std:c++17 /O2 /EHsc VerticalRift.cpp
+      VerticalRift.exe
+
+  注意：这里不用加 /link 参数，user32.lib / gdi32.lib 在源码里用 #pragma 自动链接了。
+
+
+【用 MinGW / g++】
+      g++ -std=c++17 -O2 VerticalRift.cpp -o VerticalRift.exe -lgdi32 -luser32 -mwindows
+      VerticalRift.exe
+
+
+【Linux / macOS（没有窗口，自动是控制台版）】
+      g++ -std=c++17 -O2 VerticalRift.cpp -o VerticalRift
+      ./VerticalRift
+
+
+【想要控制台字符版（Windows，调试用）】
+      cl /std:c++17 /DVR_CONSOLE_ONLY VerticalRift.cpp
+      VerticalRift.exe --demo 300      （无人跑 5 分钟打印战况）
+
+
+【常见问题】
+· 双击后只有一个黑框闪一下：说明编译报错了，改成双击 rebuild.bat，它会停住并显示错误。
+· 提示找不到 cl.exe：没装 Visual Studio 的 "使用 C++ 的桌面开发" 工作负载；
+  或者改用上面的 MinGW 一行命令。
+· 窗口打开是黑的：等 1 秒（第一帧要建缓存和字体）；还黑就说明显卡驱动异常，
+  可以先用控制台版（加 /DVR_CONSOLE_ONLY）确认逻辑正常。
+· 杀毒软件拦截新生成的 exe：允许即可，这是本机刚编译出来的程序。
